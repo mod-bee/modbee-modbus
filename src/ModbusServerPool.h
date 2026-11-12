@@ -187,6 +187,11 @@ private:
     struct UnitMap { uint8_t unit; ModbusDataMap* map; };
     ModbusArray<UnitMap> _unitMaps;
 
+    // The last request any connection made, for the failsafe.
+    mb_time_t _lastRequestAt = 0;
+    bool _heardFromClient = false;
+    bool _failsafeApplied = false;
+
     uint32_t _answered = 0;
     uint32_t _refused = 0;
 

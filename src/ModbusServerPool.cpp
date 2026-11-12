@@ -43,6 +43,8 @@ void ModbusServerPool::Session::reopen(ModbusTransport* medium) {
 
 void ModbusServerPool::Session::onAdu(const ModbusAdu& adu) {
     lastActivityMs = mb_millis();
+    pool._lastRequestAt = lastActivityMs;
+    pool._heardFromClient = true;
 
     // This connection has asked for something, so it is a CLIENT and not merely
     // a socket. From here on it is never displaced to make room for somebody
@@ -351,17 +353,18 @@ void ModbusServerPool::poll() {
     }
 
     // Failsafe is a property of the device, not of any one connection: it fires
-    // when NO client has talked to us, not when one of several has gone quiet.
+    // when NO client has asked anything for the timeout - including when the
+    // client that was driving us has closed its connection, which is the
+    // plainest loss of contact there is. A connected socket that never asks
+    // keeps nothing alive. Applied ONCE per loss, as the serial server does.
     if (_config.failsafeTimeout == 0) return;
-    mb_time_t quietest = 0;
-    bool any = false;
-    for (size_t i = 0; i < _sessions.size(); i++) {
-        const mb_time_t silence = mb_elapsed(_sessions[i]->lastActivityMs, now);
-        if (!any || silence < quietest) { quietest = silence; any = true; }
+    if (!_heardFromClient) return;   // never talked to; nothing to lose contact with
+    if (mb_elapsed(_lastRequestAt, now) < _config.failsafeTimeout) {
+        _failsafeApplied = false;
+        return;
     }
-    if (!any) return;   // Nobody connected at all; nothing to have lost contact with
-    if (quietest > _config.failsafeTimeout) {
-        _map.applyFailsafe();
-        for (size_t i = 0; i < _unitMaps.size(); i++) _unitMaps[i].map->applyFailsafe();
-    }
+    if (_failsafeApplied) return;
+    _failsafeApplied = true;
+    _map.applyFailsafe();
+    for (size_t i = 0; i < _unitMaps.size(); i++) _unitMaps[i].map->applyFailsafe();
 }
