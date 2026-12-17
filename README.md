@@ -317,9 +317,7 @@ pull request.
 ## Licence
 
 Version 0.1.0. Released under the
-[GNU Affero General Public License v3.0](LICENSE), with additional terms set
-out at the end of that file. Commercial use needs a separate commercial
-licence: contact info@modbee.org.
+[GNU Affero General Public License v3.0 only](LICENSE).
 
 ---
 
