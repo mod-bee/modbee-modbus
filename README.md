@@ -316,7 +316,7 @@ pull request.
 
 ## Licence
 
-Version 0.1.0. Released under the
+Version 0.1.1. Released under the
 [GNU Affero General Public License v3.0 only](LICENSE).
 
 ---
