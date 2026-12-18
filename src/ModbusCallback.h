@@ -137,7 +137,7 @@ private:
     template <typename T>
     void adopt(T&& f, std::true_type) {
         const Plain plain = f;
-        if (!plain) return;
+        if (isNull(plain, std::is_pointer<typename std::decay<T>::type>())) return;
         _fn = &callPlain;
         _tag = reinterpret_cast<uintptr_t>(plain);
     }
@@ -152,6 +152,9 @@ private:
         _fn = &Boxed<D>::call;
         _box = Boxed<D>::box();
     }
+    // Only a pointer can be null; a lambda's function never is (GCC: -Waddress).
+    static bool isNull(Plain plain, std::true_type) { return !plain; }
+    static bool isNull(Plain, std::false_type) { return false; }
     template <typename T>
     static auto isEmpty(const T& f, int) -> decltype(static_cast<bool>(f), bool()) {
         return !static_cast<bool>(f);
