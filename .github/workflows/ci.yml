@@ -57,5 +57,6 @@ jobs:
               source-url: https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
           libraries: |
             - source-path: ./
+            - name: WiFiNINA
           sketch-paths: |
             - examples/arduino

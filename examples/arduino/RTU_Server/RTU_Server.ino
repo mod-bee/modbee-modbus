@@ -10,6 +10,21 @@ const int      RS485_DE_PIN = 4;      // Driver enable; leave out if none
 const uint32_t BAUD         = 19200;
 const uint8_t  MY_ADDRESS   = 17;     // How the master addresses this board
 
+// Pins: change to suit the board.
+const int LEVEL_PIN = A0;
+#if defined(ARDUINO_ARCH_ESP8266)
+const int PRESSURE_PIN = A0;          // One analog input only
+#elif defined(ARDUINO_ARCH_ESP32)
+const int PRESSURE_PIN = A3;          // No A1 on an ESP32 DevKit
+#else
+const int PRESSURE_PIN = A1;
+#endif
+#if defined(LED_BUILTIN)
+const int LED_PIN = LED_BUILTIN;
+#else
+const int LED_PIN = 2;                // ESP32 DevKit
+#endif
+
 ModbusRTU mb;
 
 // --- Your variables ARE the registers ---
@@ -25,6 +40,7 @@ bool     levelHigh = false;
 
 void setup() {
     Serial.begin(115200);
+    pinMode(LED_PIN, OUTPUT);
 
     // 8E1 is the Modbus default. Open the port yourself - the baud rate and
     // pins are board specific - then tell the library the same baud rate,
@@ -78,9 +94,9 @@ void setup() {
 void loop() {
     mb.poll();                        // The whole contract
 
-    level     = analogRead(A0);
-    pressure  = analogRead(A1);
+    level     = analogRead(LEVEL_PIN);
+    pressure  = analogRead(PRESSURE_PIN);
     levelHigh = level > setpoint;
 
-    digitalWrite(LED_BUILTIN, pumpRun);
+    digitalWrite(LED_PIN, pumpRun);
 }

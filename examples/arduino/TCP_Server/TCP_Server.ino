@@ -4,7 +4,13 @@
 // all polling the same board. One register map serves all of them.
 
 #include <ModBeeModbus.h>
-#include <WiFi.h>
+#if defined(ARDUINO_ARCH_ESP8266)
+    #include <ESP8266WiFi.h>
+#elif defined(ARDUINO_ARCH_SAMD)
+    #include <WiFiNINA.h>          // MKR WiFi 1010, Nano 33 IoT
+#else
+    #include <WiFi.h>              // ESP32, Pico W
+#endif
 
 const char* SSID     = "your-network";
 const char* PASSWORD = "your-password";
