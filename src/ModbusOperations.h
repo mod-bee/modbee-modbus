@@ -400,10 +400,14 @@ private:
     // stack is gone. So a conclusion reached while a handler is already running
     // is queued rather than nested, and drained by the outermost call. Every
     // handler then runs at the same depth, whatever it does.
-    // One conclusion owed.
+    // One conclusion owed. Constructors, not an aggregate: C++11 (older
+    // Arduino cores) does not brace-initialise one with member initializers.
     struct Owed {
         ModbusCompletionHandler done;
         ModbusResult result = ModbusResult::Ok;
+        Owed() = default;
+        Owed(ModbusCompletionHandler handler, ModbusResult r)
+            : done(std::move(handler)), result(r) {}
     };
     void dispatch(Owed owed);
 
