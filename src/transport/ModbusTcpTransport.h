@@ -57,6 +57,12 @@ public:
     const char* lastError() const { return _lastError.c_str(); }
     const char* peer() const { return _peer.c_str(); }
 
+    // The socket, for a host that waits on several at once (poll, select)
+    // rather than calling in on a timer; INVALID_SOCKET_HANDLE when closed.
+    // Only to wait on: a read from it would take bytes from under the codec,
+    // and bytes already buffered (available() > 0) make it no longer readable.
+    socket_t handle() const { return _socket; }
+
     // Sends that gave up because the peer stopped reading long enough to fill
     // its receive window. The connection is dropped when this happens: a peer
     // that has not taken a byte in a quarter of a second is gone, and holding
@@ -124,6 +130,10 @@ public:
 
     const char* lastError() const { return _lastError.c_str(); }
     uint16_t port() const { return _port; }
+
+    // The listening socket, to wait on for a peer arriving (poll, select);
+    // INVALID_SOCKET_HANDLE when not listening. accept() still takes it.
+    ModbusTcpTransport::socket_t handle() const { return _socket; }
 
 private:
     bool fail(const char* what);
