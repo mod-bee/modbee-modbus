@@ -9,6 +9,7 @@
     #include <winsock2.h>
     #include <ws2tcpip.h>
     typedef int socklen_t;
+    typedef int mb_io_t;        // recv/send return int
     #define MB_CLOSE_SOCKET closesocket
     #define MB_WOULD_BLOCK (WSAGetLastError() == WSAEWOULDBLOCK)
     #define MB_IN_PROGRESS (WSAGetLastError() == WSAEWOULDBLOCK)
@@ -23,6 +24,7 @@
     #include <sys/socket.h>
     #include <sys/types.h>
     #include <arpa/inet.h>
+    typedef ssize_t mb_io_t;
     #define MB_CLOSE_SOCKET ::close
     #define MB_WOULD_BLOCK (errno == EAGAIN || errno == EWOULDBLOCK)
     #define MB_IN_PROGRESS (errno == EINPROGRESS)
@@ -222,7 +224,7 @@ void ModbusTcpTransport::fillBuffer() {
     // Read in blocks. A syscall per byte would dominate everything else this
     // library does.
     uint8_t chunk[1024];
-    const ssize_t got = ::recv((int)_socket, (char*)chunk, sizeof chunk, 0);
+    const mb_io_t got = ::recv((int)_socket, (char*)chunk, sizeof chunk, 0);
 
     if (got > 0) {
         _rx.assign(chunk, chunk + got);
@@ -271,7 +273,7 @@ size_t ModbusTcpTransport::write(const uint8_t* buffer, size_t length) {
 
     size_t sent = 0;
     while (sent < length) {
-        const ssize_t wrote = ::send((int)_socket, (const char*)buffer + sent,
+        const mb_io_t wrote = ::send((int)_socket, (const char*)buffer + sent,
                                      (int)(length - sent), MB_SEND_FLAGS);
         if (wrote > 0) {
             sent += (size_t)wrote;
