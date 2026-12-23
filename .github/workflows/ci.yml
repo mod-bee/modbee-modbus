@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --config Release -j 4
+      - run: ctest --test-dir build -C Release --output-on-failure
 
   # A warning is a defect that has not been triggered yet, and a backlog of them
   # is how one hides. This keeps the count at zero.

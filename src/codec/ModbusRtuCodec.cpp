@@ -414,26 +414,15 @@ size_t ModbusRtuCodec::feed(const uint8_t* in, size_t length, mb_time_t nowUs,
 
     size_t consumed = 0;
     for (size_t i = 0; i < length; i++) {
-        // Silence since the previous byte ends whatever was being assembled,
-        // whichever strategy is in force. Under gap framing that is the frame
-        // boundary; under length framing it is a safety net that stops a runt
-        // sitting in the buffer for ever.
-        if (_hasBytes && _length != 0 && mb_elapsed(_lastByteUs, nowUs) >= idle) {
-            // Silence since the previous byte ends whatever was being
-            // assembled. Under gap framing that IS the frame boundary; under
-            // length framing it is the backstop, without which a noise byte
-            // ahead of a frame leaves the predictor waiting for bytes that are
-            // never coming.
-            if (framing == ModbusFraming::Gap) {
-                deliverBuffered(sink);
-            } else {
-                while (_length >= 4 && recoverLengthFrame(sink)) {
-                }
-                if (_length != 0) {
-                    reportNoise(sink, _length);
-                    _length = 0;
-                }
-            }
+        // Under gap framing, silence since the previous byte IS the frame
+        // boundary. Under length framing it says nothing here: the time is when
+        // the bytes were READ, and a node that was kept from reading for a
+        // while finds the rest of a frame waiting, not a new one. The backstop
+        // for a runt is tick(), which the link calls once it has seen the line
+        // empty.
+        if (framing == ModbusFraming::Gap && _hasBytes && _length != 0 &&
+            mb_elapsed(_lastByteUs, nowUs) >= idle) {
+            deliverBuffered(sink);
             _hunting = false;
         }
 

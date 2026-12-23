@@ -1,0 +1,3 @@
+add_executable(link_pause_tests link_pause_tests.cpp)
+target_link_libraries(link_pause_tests PRIVATE modbee-modbus)
+add_test(NAME link_pause_tests COMMAND link_pause_tests)

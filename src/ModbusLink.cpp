@@ -145,7 +145,14 @@ void ModbusLink::poll(ModbusAduSink& sink) {
     // Silence is what ends a frame under RTU gap framing, and what triggers
     // length framing's recovery. Neither produces bytes to feed, so the codec
     // is told the time even when nothing arrived.
-    _codec->tick(mb_micros(), counting);
+    //
+    // The clock is read BEFORE the line is asked, and only a line with nothing
+    // on it was silent until then. A more urgent task may take the processor
+    // between any two lines here (on a PLC, for milliseconds) while the rest of
+    // a frame arrives: read the other way round, that pause looked like silence
+    // and half a good frame was thrown away.
+    const mb_time_t askedUs = mb_micros();
+    if (_transport->available() <= 0) _codec->tick(askedUs, counting);
 }
 
 // =============================================================================
